@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصطفى محمد — مطور برامج | أمن سيبراني</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg: #0a0906;
+  --bg-alt: #121009;
+  --card: #18150d;
+  --card-hover: #1f1b10;
+  --gold: #c9a227;
+  --gold-light: #e8c766;
+  --gold-dim: #7a6224;
+  --text: #eae5d6;
+  --text-muted: #9c9384;
+  --text-faint: #6b6455;
+  --border: rgba(201,162,39,0.16);
+  --border-strong: rgba(201,162,39,0.4);
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Almarai', sans-serif;
+  --body: 'Cairo', sans-serif;
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+button{
+  appearance:none;
+  -webkit-appearance:none;
+  background:none;
+  border:none;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--bg); color:var(--text); font-family:var(--body);
+  direction:rtl; line-height:1.7; overflow-x:hidden; position:relative;
+}
+body::before{
+  content:""; position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(201,162,39,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,162,39,0.035) 1px, transparent 1px);
+  background-size: 42px 42px; pointer-events:none; z-index:0;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+.ambient{
+  position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+.ambient::before, .ambient::after{
+  content:""; position:absolute; border-radius:50%; filter:blur(90px);
+  opacity:0.14;
+}
+.ambient::before{
+  width:520px; height:520px; background:var(--gold);
+  top:-160px; inset-inline-end:-160px;
+}
+.ambient::after{
+  width:420px; height:420px; background:var(--gold-dim);
+  bottom:-140px; inset-inline-start:-120px;
+}
+#scrollProgress{
+  position:fixed; top:0; right:0; left:0; height:2px; z-index:200;
+  background:linear-gradient(90deg, var(--gold-dim), var(--gold-light));
+  width:0%; transition:width .1s linear;
+  box-shadow:0 0 8px rgba(201,162,39,0.6);
+}
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+img{ max-width:100%; display:block; }
+.wrap{ max-width:1100px; margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+::selection{ background:var(--gold); color:#0a0906; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+  outline:2px solid var(--gold-light); outline-offset:3px;
+}
+.eyebrow{
+  font-family:var(--mono); font-size:0.72rem; letter-spacing:0.18em; color:var(--gold);
+  text-transform:uppercase; display:inline-flex; align-items:center; gap:10px; margin-bottom:18px;
+}
+.eyebrow::before{ content:""; width:22px; height:1px; background:var(--gold-dim); }
+
+.site-nav{
+  position:fixed; top:0; right:0; left:0; z-index:100; padding:20px 0;
+  transition:background .4s ease, padding .4s ease, border-color .4s ease;
+  border-bottom:1px solid transparent;
+}
+.site-nav.scrolled{
+  background:rgba(10,9,6,0.86); backdrop-filter:blur(10px);
+  padding:14px 0; border-bottom:1px solid var(--border);
+}
+.nav-inner{ display:flex; align-items:center; justify-content:space-between; }
+.logo{
+  font-family:var(--mono); font-size:0.95rem; font-weight:600; color:var(--gold-light);
+  letter-spacing:0.03em; width:42px; height:42px; border-radius:50%;
+  border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center;
+  background:rgba(201,162,39,0.06); transition:background .3s ease, border-color .3s ease, transform .3s ease;
+}
+.logo:hover{ background:rgba(201,162,39,0.14); border-color:var(--gold); transform:translateY(-1px); }
+.nav-links{ display:flex; gap:36px; }
+.nav-links button{
+  font-family:var(--body); background:none; border:none; cursor:pointer;
+  font-size:0.92rem; color:var(--text-muted); position:relative; padding-bottom:6px;
+  padding-inline-start:14px; transition:color .25s ease;
+}
+.nav-links button::before{
+  content:""; position:absolute; inset-inline-start:0; top:50%; transform:translateY(-50%) scale(0);
+  width:5px; height:5px; border-radius:50%; background:var(--gold);
+  transition:transform .25s ease;
+}
+.nav-links button::after{
+  content:""; position:absolute; right:14px; left:14px; bottom:0; height:1px;
+  background:var(--gold); transform:scaleX(0); transform-origin:right; transition:transform .3s ease;
+}
+.nav-links button:hover, .nav-links button.active{ color:var(--text); }
+.nav-links button.active::before{ transform:translateY(-50%) scale(1); }
+.nav-links button.active::after, .nav-links button:hover::after{ transform:scaleX(1); }
+.nav-toggle{ display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; }
+.nav-toggle span{ width:22px; height:1px; background:var(--gold); display:block; }
+
+.page{ display:none; }
+.page.active{ display:block; animation:fadeIn .5s ease; }
+@keyframes fadeIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+
+.hero{
+  min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+  position:relative; padding-top:120px; padding-bottom:80px; overflow:hidden;
+}
+.hero-spotlight{
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  background:radial-gradient(480px circle at var(--x,50%) var(--y,30%), rgba(201,162,39,0.10), transparent 65%);
+  transition:background .15s ease-out;
+}
+.hero-canvas{
+  position:absolute; inset:0; z-index:0; opacity:0.55; pointer-events:none;
+}
+.hero-watermark{
+  position:absolute; top:50%; inset-inline-end:-3%; transform:translateY(-50%);
+  font-family:var(--display); font-weight:800;
+  font-size:clamp(9rem, 38vw, 30rem);
+  line-height:1; letter-spacing:-0.02em;
+  color:rgba(201,162,39,0.045);
+  -webkit-text-stroke:1px rgba(201,162,39,0.14);
+  white-space:nowrap; pointer-events:none; user-select:none;
+  z-index:1;
+}
+.hero .wrap{ position:relative; z-index:2; }
+.hero-kicker{ font-family:var(--mono); font-size:0.78rem; color:var(--gold-dim); letter-spacing:0.15em; margin-bottom:22px; }
+.hero-kicker .cursor{
+  display:inline-block; width:8px; height:1em; background:var(--gold);
+  margin-inline-start:4px; vertical-align:-2px; animation:blink 1s steps(1) infinite;
+}
+@keyframes blink{ 50%{ opacity:0; } }
+.hero h1{
+  font-family:var(--display); font-weight:800; font-size:clamp(2.6rem, 7vw, 5.2rem);
+  line-height:1.08; letter-spacing:-0.01em; color:var(--text); margin-bottom:22px;
+}
+.decrypt{ display:inline-block; }
+.decrypt .ch{ display:inline-block; }
+.decrypt .ch.scrambling{ color:var(--gold-dim); }
+.reveal-name{
+  display:inline-block;
+  opacity:0;
+  filter:blur(8px);
+  transform:translateY(10px);
+}
+.reveal-name.playing{
+  animation:nameReveal .9s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes nameReveal{
+  0%{ opacity:0; filter:blur(10px); transform:translateY(10px); }
+  55%{ opacity:1; filter:blur(2px); }
+  100%{ opacity:1; filter:blur(0); transform:translateY(0); }
+}
+.hero-role{
+  font-family:var(--mono); font-size:clamp(0.95rem, 1.6vw, 1.15rem); color:var(--text-muted);
+  margin-bottom:34px; max-width:640px;
+}
+.hero-role .sep{ color:var(--gold-dim); margin:0 10px; }
+.hero-actions{ display:flex; gap:18px; flex-wrap:wrap; margin-bottom:60px; }
+.btn{
+  font-family:var(--body); font-weight:600; font-size:0.95rem; padding:14px 30px; border-radius:2px;
+  cursor:pointer; transition:all .3s ease; display:inline-flex; align-items:center; gap:10px; border:1px solid transparent;
+  position:relative;
+}
+.btn .arrow{ display:inline-block; transition:transform .3s ease; }
+.btn:hover .arrow{ transform:translateX(-4px); }
+.btn-primary{ background:var(--gold); color:#0a0906; }
+.btn-primary:hover{ background:var(--gold-light); transform:translateY(-2px); box-shadow:0 10px 30px -10px rgba(201,162,39,0.5); }
+.btn-ghost{ border-color:var(--border-strong); color:var(--text); }
+.btn-ghost:hover{ border-color:var(--gold); color:var(--gold-light); }
+.hero-stats{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+  border-top:1px solid var(--border); padding-top:28px; gap:20px;
+}
+.stat .num{ font-family:var(--mono); color:var(--gold-light); font-size:1.5rem; display:block; }
+.stat .label{ font-size:0.82rem; color:var(--text-faint); margin-top:4px; }
+
+section{ padding:110px 0; position:relative; }
+.section-head{ margin-bottom:56px; max-width:640px; }
+.section-head h2{ font-family:var(--display); font-weight:800; font-size:clamp(1.9rem,4vw,2.7rem); color:var(--text); }
+.section-head p{ color:var(--text-muted); margin-top:14px; font-size:1.02rem; }
+
+.page-hero{ padding:150px 0 70px; border-bottom:1px solid var(--border); }
+.page-hero h1{ font-family:var(--display); font-weight:800; font-size:clamp(2.2rem,5vw,3.6rem); color:var(--text); }
+.page-hero p{ color:var(--text-muted); margin-top:16px; max-width:560px; font-size:1.02rem; }
+
+.grid{ display:grid; gap:24px; }
+.grid-2{ grid-template-columns:repeat(2,1fr); }
+.grid-3{ grid-template-columns:repeat(3,1fr); }
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:3px; padding:32px;
+  position:relative; overflow:hidden; transition:border-color .35s ease, transform .35s ease, background .35s ease;
+}
+.card::before{
+  content:""; position:absolute; inset-inline-start:0; top:-100%; width:100%; height:2px;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent); transition:top .6s ease;
+}
+.card:hover{
+  border-color:var(--border-strong); background:var(--card-hover); transform:translateY(-6px);
+  box-shadow:0 20px 40px -20px rgba(201,162,39,0.25);
+}
+.card:hover::before{ top:0; }
+.card-icon{
+  width:38px; height:38px; margin-bottom:18px; color:var(--gold);
+  display:flex; align-items:center; justify-content:center;
+}
+.card-icon svg{ width:100%; height:100%; }
+.card .idx{ font-family:var(--mono); color:var(--gold-dim); font-size:0.8rem; margin-bottom:16px; display:block; }
+.card h3{ font-family:var(--display); font-size:1.25rem; margin-bottom:12px; color:var(--text); }
+.card p{ color:var(--text-muted); font-size:0.95rem; }
+.tag-list{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.tag{
+  font-family:var(--mono); font-size:0.74rem; color:var(--gold-light); border:1px solid var(--border);
+  padding:5px 11px; border-radius:2px; background:rgba(201,162,39,0.05);
+}
+.skill-bar{ height:3px; background:rgba(201,162,39,0.12); margin-top:20px; border-radius:2px; overflow:hidden; }
+.skill-bar span{ display:block; height:100%; background:linear-gradient(90deg, var(--gold-dim), var(--gold)); width:0%; transition:width 1.2s cubic-bezier(.16,1,.3,1); }
+.card.inview .skill-bar span{ width:var(--level); }
+
+.interest-row{ display:flex; align-items:center; gap:18px; padding:18px 0; border-bottom:1px solid var(--border); }
+.interest-row .mark{ font-family:var(--mono); color:var(--gold); font-size:0.85rem; width:34px; flex-shrink:0; }
+.interest-row h4{ font-family:var(--display); font-size:1.05rem; color:var(--text); }
+.interest-row p{ color:var(--text-faint); font-size:0.88rem; margin-top:2px; }
+
+footer{
+  border-top:1px solid var(--border); padding:40px 0; color:var(--text-faint); font-size:0.85rem;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+}
+.fmono{ font-family:var(--mono); }
+
+.contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
+.contact-link{
+  display:flex; align-items:center; justify-content:space-between; padding:20px 0;
+  border-bottom:1px solid var(--border); transition:padding-inline-start .3s ease, color .3s ease;
+}
+.contact-link:hover{ padding-inline-start:8px; color:var(--gold-light); }
+.contact-link .label{ font-family:var(--mono); font-size:0.78rem; color:var(--text-faint); }
+.contact-link .value{ font-family:var(--display); font-size:1.05rem; }
+form{ display:flex; flex-direction:column; gap:20px; }
+.field label{ display:block; font-family:var(--mono); font-size:0.75rem; color:var(--gold-dim); margin-bottom:8px; letter-spacing:0.05em; }
+.field input, .field textarea{
+  width:100%; background:var(--card); border:1px solid var(--border); color:var(--text); padding:14px 16px;
+  font-family:var(--body); font-size:0.95rem; border-radius:2px; transition:border-color .3s ease;
+}
+.field input:focus, .field textarea:focus{ border-color:var(--gold); }
+.field textarea{ resize:vertical; min-height:130px; }
+
+@media (max-width: 860px){
+  .grid-3{ grid-template-columns:1fr; }
+  .grid-2{ grid-template-columns:1fr; }
+  .contact-grid{ grid-template-columns:1fr; gap:40px; }
+  .nav-links{
+    position:fixed; inset-inline-end:0; top:0; bottom:0; width:min(78vw,320px);
+    background:rgba(10,9,6,0.98); border-inline-start:1px solid var(--border);
+    flex-direction:column; padding:100px 32px; gap:26px;
+    transform:translateX(100%); transition:transform .4s ease; align-items:flex-start;
+  }
+  html[dir="rtl"] .nav-links{ transform:translateX(-100%); }
+  .nav-links.open{ transform:translateX(0); }
+  .nav-toggle{ display:flex; }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+}
+
+/* ---------- terminal widget ---------- */
+.term-toggle{
+  position:fixed; bottom:26px; inset-inline-start:26px; z-index:150;
+  width:52px; height:52px; border-radius:50%;
+  background:var(--bg-alt); border:1px solid var(--border-strong);
+  color:var(--gold-light); font-family:var(--mono); font-size:0.95rem; font-weight:600;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 8px 24px -8px rgba(0,0,0,0.6);
+  transition:transform .3s ease, border-color .3s ease, background .3s ease;
+}
+.term-toggle:hover{ transform:translateY(-2px); border-color:var(--gold); background:rgba(201,162,39,0.08); }
+.term-toggle .pulse{
+  position:absolute; inset:-4px; border-radius:50%; border:1px solid var(--gold-dim);
+  opacity:0.6; animation:termPulse 2.6s ease-out infinite;
+}
+@keyframes termPulse{
+  0%{ transform:scale(0.9); opacity:0.6; }
+  100%{ transform:scale(1.35); opacity:0; }
+}
+.term-panel{
+  position:fixed; bottom:92px; inset-inline-start:26px; z-index:150;
+  width:min(400px, calc(100vw - 52px)); height:420px; max-height:65vh;
+  background:#0d0b07; border:1px solid var(--border-strong); border-radius:8px;
+  box-shadow:0 24px 70px -20px rgba(0,0,0,0.75);
+  display:flex; flex-direction:column; overflow:hidden;
+  opacity:0; transform:translateY(16px) scale(0.97); pointer-events:none;
+  transition:opacity .28s ease, transform .28s cubic-bezier(.16,1,.3,1);
+}
+.term-panel.open{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+.term-titlebar{
+  display:flex; align-items:center; gap:7px; padding:11px 14px;
+  border-bottom:1px solid var(--border); background:#14110a; flex-shrink:0;
+}
+.term-dot{ width:9px; height:9px; border-radius:50%; background:var(--gold-dim); }
+.term-dot.d2{ background:var(--gold); }
+.term-dot.d3{ background:var(--gold-light); }
+.term-title{
+  margin-inline-start:auto; font-family:var(--mono); font-size:0.7rem; color:var(--text-faint); letter-spacing:0.04em;
+}
+.term-body{
+  flex:1; overflow-y:auto; padding:14px 16px; font-family:var(--mono); font-size:0.8rem;
+  color:var(--text-muted); line-height:1.85; direction:ltr; text-align:left;
+}
+.term-line{ white-space:pre-wrap; word-break:break-word; }
+.term-line .prompt{ color:var(--gold); }
+.term-line .out{ color:var(--text-muted); }
+.term-line .err{ color:#c76a5e; }
+.term-line .hl{ color:var(--gold-light); }
+.term-input-row{
+  display:flex; align-items:center; gap:8px; padding:11px 16px;
+  border-top:1px solid var(--border); flex-shrink:0; direction:ltr;
+}
+.term-input-row .prompt{ color:var(--gold); font-family:var(--mono); font-size:0.8rem; }
+.term-input{
+  flex:1; background:none; border:none; outline:none; color:var(--text);
+  font-family:var(--mono); font-size:0.8rem; direction:ltr; text-align:left;
+}
+@media (max-width:480px){
+  .term-panel{ inset-inline-start:14px; inset-inline-end:14px; width:auto; bottom:86px; }
+  .term-toggle{ inset-inline-start:14px; bottom:18px; }
+}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div id="scrollProgress"></div>
+
+<nav class="site-nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <button type="button" class="logo" data-goto="home">M.M</button>
+    <button type="button" class="nav-toggle" aria-label="القائمة" id="navToggle"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="navLinks">
+      <li><button type="button" data-goto="home" class="active">الرئيسية</button></li>
+      <li><button type="button" data-goto="about">نبذة عني</button></li>
+      <li><button type="button" data-goto="skills">المهارات</button></li>
+      <li><button type="button" data-goto="projects">المشاريع</button></li>
+      <li><button type="button" data-goto="contact">تواصل</button></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===================== HOME ===================== -->
+<main id="page-home" class="page active">
+  <header class="hero" id="heroSection">
+    <canvas class="hero-canvas" id="heroCanvas"></canvas>
+    <div class="hero-watermark" aria-hidden="true">M.M</div>
+    <div class="hero-spotlight" id="heroSpotlight"></div>
+    <div class="wrap">
+      <div class="hero-kicker">SYSTEM://IDENTITY_VERIFIED<span class="cursor"></span></div>
+      <h1><span class="reveal-name" id="heroName">مصطفى محمد</span></h1>
+      <p style="font-family:var(--mono);color:var(--gold-dim);letter-spacing:0.2em;font-size:0.85rem;margin-bottom:18px;text-transform:uppercase;">Mustafa Mohammed</p>
+      <p class="hero-role">مطور برامج<span class="sep">/</span>طالب أمن سيبراني<span class="sep">/</span>23 عامًا — الولايات المتحدة</p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" data-goto="projects">استعرض المشاريع <span class="arrow">←</span></button>
+        <button type="button" class="btn btn-ghost" data-goto="contact">تواصل معي <span class="arrow">←</span></button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="num">01</span><span class="label">تطوير برمجيات</span></div>
+        <div class="stat"><span class="num">02</span><span class="label">اختبار اختراق واكتشاف ثغرات</span></div>
+        <div class="stat"><span class="num">03</span><span class="label">تطوير مواقع ومتاجر إلكترونية</span></div>
+        <div class="stat"><span class="num">04</span><span class="label">تجميع وصيانة الحواسيب</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">من أنا</div>
+      <div class="section-head">
+        <h2>مبرمج شغوف بالأمن السيبراني</h2>
+        <p>أجمع بين شغف البرمجة وفضول اكتشاف الثغرات — أبني تطبيقات ومواقع ويب، وفي نفس الوقت أدرس كيف تُخترق الأنظمة لأعرف كيف أحميها. حاليًا أواصل دراستي في الأمن السيبراني بينما أطور مشاريع برمجية حقيقية.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-goto="about">اقرأ المزيد عني <span class="arrow">←</span></button>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">مجالات التركيز</div>
+      <div class="section-head"><h2>ماذا أعمل عليه</h2></div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/></svg></div>
+          <span class="idx">// 01</span><h3>تطوير البرمجيات</h3><p>بناء تطبيقات وأنظمة برمجية، من الفكرة إلى التنفيذ.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg></div>
+          <span class="idx">// 02</span><h3>اختبار الاختراق</h3><p>اكتشاف الثغرات الأمنية وتحليل نقاط الضعف في الأنظمة والتطبيقات.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.7 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.7-3.8-9S9.5 5.5 12 3z"/></svg></div>
+          <span class="idx">// 03</span><h3>تطوير الويب</h3><p>مواقع ومتاجر إلكترونية متكاملة بتصميم وأداء عالٍ.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:16px;"><span class="fmono">© 2026 مصطفى محمد</span><span class="fmono">pjviwsc@gmail.com</span></div></footer>
+</main>
+
+<!-- ===================== ABOUT ===================== -->
+<main id="page-about" class="page">
+  <header class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">ملف شخصي</div>
+      <h1>نبذة عني</h1>
+      <p>مصطفى محمد، 23 عامًا، مقيم في الولايات المتحدة الأمريكية.</p>
+    </div>
+  </header>
+  <section>
+    <div class="wrap">
+      <div class="grid grid-2" style="align-items:start;">
+        <div>
+          <div class="eyebrow">القصة</div>
+          <h2 style="font-family:var(--display);font-size:1.8rem;margin-bottom:18px;">من البرمجة إلى الأمن السيبراني</h2>
+          <p style="color:var(--text-muted);margin-bottom:16px;">بدأت شغفي بالتقنية من التعامل مع الحواسيب وتجميعها، ثم تطور إلى حب البرمجة وبناء التطبيقات. اليوم أدرس الأمن السيبراني وأطور مهاراتي في اكتشاف الثغرات واختبار الاختراق، لأفهم الأنظمة من الجهتين: كيف تُبنى، وكيف يمكن أن تُخترق.</p>
+          <p style="color:var(--text-muted);">أومن أن أفضل مطوّر هو من يفكر أيضًا كمهاجم — فهذا ما يجعل ما يبنيه أكثر أمانًا من الأساس.</p>
+        </div>
+        <div>
+          <div class="eyebrow">اهتمامات</div>
+          <ul>
+            <li class="interest-row"><span class="mark">01</span><div><h4>الملاكمة</h4><p>الانضباط والتركيز داخل وخارج الحلبة</p></div></li>
+            <li class="interest-row"><span class="mark">02</span><div><h4>ألعاب الفيديو</h4><p>Gaming كهواية وشغف تقني</p></div></li>
+            <li class="interest-row"><span class="mark">03</span><div><h4>تجميع الحاسوب</h4><p>بناء وتحسين أجهزة الحاسب</p></div></li>
+            <li class="interest-row"><span class="mark">04</span><div><h4>اكتشاف الثغرات</h4><p>تحليل الأنظمة وإيجاد نقاط الضعف الأمنية</p></div></li>
+            <li class="interest-row"><span class="mark">05</span><div><h4>اختبار الاختراق</h4><p>Penetration Testing كممارسة وتعلّم مستمر</p></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer><div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:16px;"><span class="fmono">© 2026 مصطفى محمد</span><span class="fmono">pjviwsc@gmail.com</span></div></footer>
+</main>
+
+<!-- ===================== SKILLS ===================== -->
+<main id="page-skills" class="page">
+  <header class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">القدرات</div>
+      <h1>المهارات</h1>
+      <p>مزيج بين تطوير البرمجيات والأمن السيبراني، مع خبرة عملية في بناء الأنظمة واختبارها.</p>
+    </div>
+  </header>
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">التطوير والبرمجة</div>
+      <div class="grid grid-3" style="margin-bottom:70px;">
+        <div class="card"><span class="idx">// DEV</span><h3>تطوير المواقع</h3><p>بناء مواقع ويب متكاملة من الواجهة إلى الخلفية.</p><div class="skill-bar" style="--level:88%"><span></span></div></div>
+        <div class="card"><span class="idx">// DEV</span><h3>التجارة الإلكترونية</h3><p>تطوير متاجر إلكترونية ابتداءً من التصميم وحتى الدفع.</p><div class="skill-bar" style="--level:82%"><span></span></div></div>
+        <div class="card"><span class="idx">// DEV</span><h3>تطبيقات معدّلة</h3><p>تعديل وتطوير تطبيقات موجودة وإضافة ميزات مخصصة.</p><div class="skill-bar" style="--level:78%"><span></span></div></div>
+      </div>
+      <div class="eyebrow">الأمن السيبراني</div>
+      <div class="grid grid-3">
+        <div class="card"><span class="idx">// SEC</span><h3>اكتشاف الثغرات</h3><p>تحليل الأنظمة والتطبيقات لإيجاد نقاط الضعف الأمنية.</p><div class="skill-bar" style="--level:80%"><span></span></div></div>
+        <div class="card"><span class="idx">// SEC</span><h3>اختبار الاختراق</h3><p>Penetration Testing — محاكاة الهجمات لتقييم مستوى الحماية.</p><div class="skill-bar" style="--level:76%"><span></span></div></div>
+        <div class="card"><span class="idx">// SEC</span><h3>أنظمة وشبكات</h3><p>فهم عملي لبنية الأنظمة والشبكات كأساس للعمل الأمني.</p><div class="skill-bar" style="--level:74%"><span></span></div></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <div class="eyebrow">أدوات ومجالات إضافية</div>
+      <div class="tag-list">
+        <span class="tag">تجميع الحواسيب</span>
+        <span class="tag">صيانة الأجهزة</span>
+        <span class="tag">أنظمة تشغيل متعددة</span>
+        <span class="tag">حل المشكلات التقنية</span>
+        <span class="tag">التعلّم الذاتي المستمر</span>
+      </div>
+    </div>
+  </section>
+  <footer><div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:16px;"><span class="fmono">© 2026 مصطفى محمد</span><span class="fmono">pjviwsc@gmail.com</span></div></footer>
+</main>
+
+<!-- ===================== PROJECTS ===================== -->
+<main id="page-projects" class="page">
+  <header class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">الأعمال</div>
+      <h1>المشاريع</h1>
+      <p>نماذج من الأعمال التي طورتها. عدّل الأسماء والروابط والوصف حسب مشاريعك الفعلية.</p>
+    </div>
+  </header>
+  <section>
+    <div class="wrap">
+      <div class="grid grid-2">
+        <div class="card"><span class="idx">// PROJECT 01</span><h3>متجر إلكتروني</h3><p>منصة تجارة إلكترونية متكاملة تشمل عرض المنتجات، سلة الشراء، وإدارة الطلبات.</p><div class="tag-list"><span class="tag">Web</span><span class="tag">E-commerce</span><span class="tag">Full Stack</span></div></div>
+        <div class="card"><span class="idx">// PROJECT 02</span><h3>مجموعة مواقع ويب</h3><p>عدة مواقع ويب مصممة ومطوّرة بالكامل لأغراض وعملاء مختلفين.</p><div class="tag-list"><span class="tag">Web Design</span><span class="tag">Development</span></div></div>
+        <div class="card"><span class="idx">// PROJECT 03</span><h3>مشروع تطبيق معدّل</h3><p>تعديل تطبيق قائم وإضافة ميزات وتحسينات مخصصة.</p><div class="tag-list"><span class="tag">App Modding</span><span class="tag">Development</span></div></div>
+        <div class="card"><span class="idx">// PROJECT 04</span><h3>تمرين اختبار اختراق</h3><p>تحليل أمني لتطبيق ويب واكتشاف ثغرات مع توثيق خطوات الاستغلال والحلول.</p><div class="tag-list"><span class="tag">Pentesting</span><span class="tag">Security</span></div></div>
+      </div>
+      <p style="color:var(--text-faint);font-size:0.85rem;margin-top:32px;font-family:var(--mono);">ملاحظة: هذه بطاقات نموذجية — أرسل لي أسماء مشاريعك الحقيقية وروابطها (GitHub مثلًا) لأستبدلها بمحتوى دقيق.</p>
+    </div>
+  </section>
+  <footer><div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:16px;"><span class="fmono">© 2026 مصطفى محمد</span><span class="fmono">pjviwsc@gmail.com</span></div></footer>
+</main>
+
+<!-- ===================== CONTACT ===================== -->
+<main id="page-contact" class="page">
+  <header class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">تواصل</div>
+      <h1>لنبدأ محادثة</h1>
+      <p>سواء كان مشروع تطوير، فرصة عمل، أو استشارة أمنية — يسعدني التواصل معك.</p>
+    </div>
+  </header>
+  <section>
+    <div class="wrap contact-grid">
+      <div>
+        <a class="contact-link" href="mailto:pjviwsc@gmail.com"><span class="label">البريد الإلكتروني</span><span class="value">pjviwsc@gmail.com</span></a>
+        <div class="contact-link"><span class="label">الموقع</span><span class="value">الولايات المتحدة الأمريكية</span></div>
+        <div class="contact-link"><span class="label">التخصص</span><span class="value">تطوير برمجيات / أمن سيبراني</span></div>
+      </div>
+      <form action="mailto:pjviwsc@gmail.com" method="post" enctype="text/plain">
+        <div class="field"><label for="name">الاسم</label><input type="text" id="name" name="name" required></div>
+        <div class="field"><label for="email">بريدك الإلكتروني</label><input type="email" id="email" name="email" required></div>
+        <div class="field"><label for="message">الرسالة</label><textarea id="message" name="message" required></textarea></div>
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start;">إرسال الرسالة <span class="arrow">←</span></button>
+      </form>
+    </div>
+  </section>
+  <footer><div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:16px;"><span class="fmono">© 2026 مصطفى محمد</span><span class="fmono">pjviwsc@gmail.com</span></div></footer>
+</main>
+
+<!-- ===================== TERMINAL WIDGET ===================== -->
+<button type="button" class="term-toggle" id="termToggle" aria-label="افتح الطرفية">
+  <span class="pulse"></span>&gt;_
+</button>
+
+<div class="term-panel" id="termPanel" role="dialog" aria-label="طرفية سريعة للتنقل">
+  <div class="term-titlebar">
+    <span class="term-dot"></span><span class="term-dot d2"></span><span class="term-dot d3"></span>
+    <span class="term-title">mustafa@portfolio:~</span>
+  </div>
+  <div class="term-body" id="termBody">
+    <div class="term-line out">Welcome. Type <span class="hl">help</span> to see available commands.</div>
+  </div>
+  <div class="term-input-row">
+    <span class="prompt">&gt;</span>
+    <input type="text" class="term-input" id="termInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب أمر">
+  </div>
+</div>
+
+<script>
+const nav = document.getElementById('siteNav');
+const toggle = document.getElementById('navToggle');
+const links = document.getElementById('navLinks');
+const progressBar = document.getElementById('scrollProgress');
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 40) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = (isFinite(scrolled) ? scrolled : 0) + '%';
+}, { passive: true });
+
+const heroSection = document.getElementById('heroSection');
+const heroSpotlight = document.getElementById('heroSpotlight');
+if (heroSection && window.matchMedia('(hover: hover)').matches) {
+  heroSection.addEventListener('mousemove', (e) => {
+    const rect = heroSection.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    heroSpotlight.style.setProperty('--x', x + '%');
+    heroSpotlight.style.setProperty('--y', y + '%');
+  });
+}
+
+/* ---------- animated network / circuit hero background ---------- */
+(function initHeroNetwork(){
+  const canvas = document.getElementById('heroCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, nodes, dpr;
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = heroSection.clientWidth;
+    h = heroSection.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeNodes(){
+    const count = Math.max(24, Math.min(70, Math.round((w * h) / 26000)));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+    }));
+  }
+
+  function frame(){
+    ctx.clearRect(0, 0, w, h);
+    const maxDist = Math.min(150, w / 6);
+
+    nodes.forEach(n => {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+    });
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < maxDist) {
+          ctx.strokeStyle = `rgba(201,162,39,${(1 - dist / maxDist) * 0.35})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n => {
+      ctx.fillStyle = 'rgba(232,199,102,0.75)';
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (!reduceMotion) requestAnimationFrame(frame);
+  }
+
+  resize();
+  makeNodes();
+  frame();
+  window.addEventListener('resize', () => { resize(); makeNodes(); if (reduceMotion) frame(); }, { passive: true });
+})();
+
+toggle.addEventListener('click', () => links.classList.toggle('open'));
+
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&أبجدهوز';
+function decryptEl(el) {
+  const finalText = el.getAttribute('data-decrypt') || el.textContent;
+  el.innerHTML = '';
+  const spans = [...finalText].map(ch => {
+    const s = document.createElement('span');
+    s.className = 'ch scrambling';
+    s.textContent = ch === ' ' ? '\u00A0' : ch;
+    el.appendChild(s);
+    return { el: s, final: ch };
+  });
+  let frame = 0;
+  const totalFrames = 26;
+  const revealEvery = Math.max(1, Math.floor(totalFrames / spans.length));
+  const timer = setInterval(() => {
+    frame++;
+    spans.forEach((sp, i) => {
+      const revealFrame = i * revealEvery;
+      if (frame >= revealFrame + 6) {
+        sp.el.textContent = sp.final === ' ' ? '\u00A0' : sp.final;
+        sp.el.classList.remove('scrambling');
+      } else if (frame >= revealFrame && sp.final !== ' ') {
+        sp.el.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+      }
+    });
+    if (frame > totalFrames + spans.length * revealEvery) clearInterval(timer);
+  }, 35);
+}
+
+function runDecrypts(scope) {
+  scope.querySelectorAll('[data-decrypt]').forEach(el => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    decryptEl(el);
+  });
+}
+
+function playNameReveal() {
+  const el = document.getElementById('heroName');
+  if (!el) return;
+  el.classList.remove('playing');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.style.opacity = '1'; el.style.filter = 'none'; el.style.transform = 'none';
+    return;
+  }
+  // force reflow so the animation restarts every time this page is shown
+  void el.offsetWidth;
+  el.classList.add('playing');
+}
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('inview');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.25 });
+
+function goto(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-links button[data-goto="' + pageId + '"]').forEach(b => b.classList.add('active'));
+  links.classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  runDecrypts(document.getElementById('page-' + pageId));
+  document.querySelectorAll('#page-' + pageId + ' .card').forEach(c => io.observe(c));
+  if (pageId === 'home') playNameReveal();
+}
+
+document.querySelectorAll('[data-goto]').forEach(btn => {
+  btn.addEventListener('click', () => goto(btn.getAttribute('data-goto')));
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  runDecrypts(document.getElementById('page-home'));
+  document.querySelectorAll('#page-home .card').forEach(c => io.observe(c));
+  playNameReveal();
+});
+
+/* ---------- terminal widget ---------- */
+const termToggle = document.getElementById('termToggle');
+const termPanel = document.getElementById('termPanel');
+const termBody = document.getElementById('termBody');
+const termInput = document.getElementById('termInput');
+
+const PAGE_NAMES = { home:'الرئيسية', about:'نبذة عني', skills:'المهارات', projects:'المشاريع', contact:'تواصل' };
+let termHistory = [];
+let historyIdx = -1;
+
+function termPrint(html, cls) {
+  const line = document.createElement('div');
+  line.className = 'term-line' + (cls ? ' ' + cls : '');
+  line.innerHTML = html;
+  termBody.appendChild(line);
+  termBody.scrollTop = termBody.scrollHeight;
+}
+
+function openTerminal() {
+  termPanel.classList.add('open');
+  setTimeout(() => termInput.focus(), 250);
+}
+function closeTerminal() {
+  termPanel.classList.remove('open');
+}
+termToggle.addEventListener('click', () => {
+  termPanel.classList.contains('open') ? closeTerminal() : openTerminal();
+});
+
+const COMMANDS = {
+  help: () => `<span class="out">Available commands:
+  <span class="hl">about</span>      — go to about page
+  <span class="hl">skills</span>     — go to skills page
+  <span class="hl">projects</span>   — go to projects page
+  <span class="hl">contact</span>    — go to contact page
+  <span class="hl">home</span>       — go to homepage
+  <span class="hl">whoami</span>     — short bio
+  <span class="hl">email</span>      — show contact email
+  <span class="hl">ls</span>         — list pages
+  <span class="hl">date</span>       — show current date
+  <span class="hl">clear</span>      — clear the screen
+  <span class="hl">exit</span>       — close terminal</span>`,
+  whoami: () => `<span class="out">Mustafa Mohammed — software developer / cybersecurity student.
+Focus: development, vulnerability discovery, penetration testing.</span>`,
+  email: () => `<span class="out">pjviwsc@gmail.com</span>`,
+  ls: () => `<span class="out">${Object.values(PAGE_NAMES).join('   ')}</span>`,
+  date: () => `<span class="out">${new Date().toLocaleString('en-US')}</span>`,
+  clear: () => { termBody.innerHTML = ''; return null; },
+  exit: () => { closeTerminal(); return `<span class="out">closing terminal...</span>`; },
+  sudo: () => `<span class="err">Permission denied: nice try 😉</span>`,
+};
+
+['about','skills','projects','contact','home'].forEach(p => {
+  COMMANDS[p] = () => {
+    goto(p);
+    return `<span class="out">opening <span class="hl">${PAGE_NAMES[p]}</span>...</span>`;
+  };
+});
+
+function runCommand(raw) {
+  const cmd = raw.trim();
+  termPrint(`<span class="prompt">&gt;</span> ${cmd || '&nbsp;'}`);
+  if (!cmd) return;
+  termHistory.push(cmd);
+  historyIdx = termHistory.length;
+  const key = cmd.toLowerCase().split(' ')[0];
+  if (COMMANDS[key]) {
+    const out = COMMANDS[key]();
+    if (out) termPrint(out);
+  } else {
+    termPrint(`<span class="err">command not found: ${cmd} — type 'help'</span>`);
+  }
+}
+
+termInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    runCommand(termInput.value);
+    termInput.value = '';
+  } else if (e.key === 'ArrowUp') {
+    if (historyIdx > 0) { historyIdx--; termInput.value = termHistory[historyIdx]; }
+    e.preventDefault();
+  } else if (e.key === 'ArrowDown') {
+    if (historyIdx < termHistory.length - 1) { historyIdx++; termInput.value = termHistory[historyIdx]; }
+    else { historyIdx = termHistory.length; termInput.value = ''; }
+    e.preventDefault();
+  } else if (e.key === 'Escape') {
+    closeTerminal();
+  }
+});
+</script>
+</body>
+</html>
